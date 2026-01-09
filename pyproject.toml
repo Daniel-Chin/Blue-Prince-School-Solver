@@ -1,0 +1,7 @@
+[project]
+name = "Blue-Prince-School-Solver"
+version = "0.1.0"
+description = "Given the classroom worksheets, solve for the answer keys.  "
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
