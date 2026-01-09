@@ -1,4 +1,7 @@
-from utils import EnumOptions, EnumQuestions, Sheet, Truth, solve
+import itertools
+import typing as tp
+
+from utils import EnumOptions, EnumQuestions, Sheet, Truth, solve, print_truth
 
 class Op(EnumOptions):
     blue = 1
@@ -103,9 +106,37 @@ def is_each_color_used_twice(truth: Truth) -> bool:
         color_counts[option] += 1
     return all(count == 2 for count in color_counts.values())
 
+def candidates() -> tp.Iterator[Truth]:
+    arje = sheets[-1]
+    assert arje.student == 'ARJE'
+    for q_a, q_b in itertools.combinations(Q, 2):
+        truth = tp.cast(Truth, arje.answers.copy())
+        if truth[q_a] != truth[q_b]:
+            truth[q_a], truth[q_b] = truth[q_b], truth[q_a]
+            yield truth
+
 def main():
-    s = solve(Op, Q, sheets, [is_each_color_used_twice])
-    print(*s, sep='\n\n')
+    # print(len([*candidates()]))
+    # return
+    s = [*solve(Op, Q, sheets, candidates())]
+    for truth in s:
+        print()
+        print_truth(truth)
 
 if __name__ == '__main__':
     main()
+
+'''
+flag_mt: yellow
+flag_heart: orange
+flag_hourglass: purple
+pumpkin: orange
+pond: blue
+trolly: red
+lizard: green
+banana: yellow
+hydrant: red
+broccoli: green
+blueprint: blue
+grape: purple
+'''

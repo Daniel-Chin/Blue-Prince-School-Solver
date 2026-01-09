@@ -17,16 +17,23 @@ class Sheet:
     score: int
     answers: Answers
 
+def print_truth(truth: Truth) -> None:
+    for q, a in truth.items():
+        print(f'{q.name}: {a.name}')
+
+def all_candidates(Op: tp.Type[EnumOptions], Q: tp.Type[EnumQuestions]) -> tp.Iterator[Truth]:
+    for options in itertools.product(Op, repeat=len(Q)):
+        yield dict(zip(Q, options))
+
 def solve(  # brute-force
     Op: tp.Type[EnumOptions],
     Q: tp.Type[EnumQuestions], 
     sheets: list[Sheet], 
-    extra_constraints: list[tp.Callable[[Truth], bool]] = [], 
+    candidates: tp.Iterable[Truth] | None = None,
 ) -> tp.Iterator[Truth]:
-    for options in tqdm([*itertools.product(Op, repeat=len(Q))]):
-        truth = dict(zip(Q, options))
-        if not all(constraint(truth) for constraint in extra_constraints):
-            continue
+    for truth in tqdm(list(
+        candidates or all_candidates(Op, Q)
+    )):
         for sheet in sheets:
             score = sum(1 for q in Q if truth[q] == sheet.answers[q])
             if score != sheet.score:
